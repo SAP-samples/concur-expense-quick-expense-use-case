@@ -1,0 +1,264 @@
+{
+  "info": {
+    "name": "Creating Expenses with Quick Expense v4",
+    "description": "The best solution for creating expenses is to incorporate the use of the Concur Quick Expense v4 API. The Quick Expense API can be used to create an expense with basic information such as date, amount, and expense type, with or without a receipt image. This expense can be added to an expense report within Concur Expense, allowing the user to provide additional details such as attendees, itemizations etc.\n\nPrerequisites\n• A subscription to Client Web Services (CWS) is required. This subscription allows you to access all of SAP Concur’s public APIs. \n• SAP Concur clients must purchase Concur Expense to use this API. \n• You will need a CWS application with the following SCOPE(s): \n  o quickexpense.writeonly\t\t\t                - Quick Expense v4 to create the expense\n  o receipts.writeonly\t\t\t\t                  - Quick Expense v4 - Required if e-Bunsho is enabled\n  o identity.user.ids.read\t\t\t\t              - Identity v4.1 to search for a user\n  o identity.user.enterprise.read\t\t\t          - Identity v4.1 to search for a user\n  o expense.config.policies.restricted.read\t\t  - Expense Config v4 for list of all exp policies for user\n  o expense.config.expensetypes.restricted.read\t- Expense Config v4 for list of all exp types for user based on policy\n  \nVariables\n  {datacenterURI} - The base URL for where the user profile lives. \n  {userID} - Unique identifier for the user, also known as the UUID.\n  {policyId} - The unique identifier of a policy.\n  {contextType} - Access level of the SAP Concur user. Supported value: TRAVELER.\n  \n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 - Get User UUID based on Employee Number",
+      "event": [],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": {
+            "key": "token",
+            "value": "{{access_token}}",
+            "type": "string"
+          }
+        },
+        "description": "https://developer.concur.com/api-reference/profile/v4.1.identity.html\n\nModify the body to use a different employee number.\n\n",
+        "url": {
+          "raw": "https://{{datacenterURI}}/profile/identity/v4.1/Users/.search",
+          "protocol": "https",
+          "host": [
+            "{{datacenterURI}}"
+          ],
+          "path": [
+            "profile",
+            "identity",
+            "v4.1",
+            "Users",
+            ".search"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schemas\": [\"urn:ietf:params:scim:api:messages:concur:2.0:SearchRequest\"],\n  \"filter\": \"urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:employeeNumber eq \\\"999999999\\\"\",\n  \"attributes\": [\"urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:employeeNumber\"]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2 - Get Policies for a User",
+      "event": [],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": {
+            "key": "token",
+            "value": "{{access_token}}",
+            "type": "string"
+          }
+        },
+        "description": "https://developer.concur.com/api-reference/expense/expense-config/v4.expense.config.html",
+        "url": {
+          "raw": "https://{{datacenterURI}}/expenseconfig/v4/users/{{userID}}/policies",
+          "protocol": "https",
+          "host": [
+            "{{datacenterURI}}"
+          ],
+          "path": [
+            "expenseconfig",
+            "v4",
+            "users",
+            "{{userID}}",
+            "policies"
+          ],
+          "query": [],
+          "variable": []
+        }
+      }
+    },
+    {
+      "name": "4b - Create an Expense with an Image",
+      "event": [],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/scim+json",
+            "disabled": false,
+            "type": "default"
+          },
+          {
+            "key": "content-type",
+            "value": "multipart/form-data",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": {
+            "key": "token",
+            "value": "{{access_token}}",
+            "type": "string"
+          }
+        },
+        "description": "https://developer.concur.com/api-reference/expense/quick-expense/v4.quick-expense.html\n\nModify the payload to change the type of expense created.",
+        "url": {
+          "raw": "https://{{datacenterURI}}/quickexpense/v4/users/{{userID}}/context/TRAVELER/quickexpenses/image",
+          "protocol": "https",
+          "host": [
+            "{{datacenterURI}}"
+          ],
+          "path": [
+            "quickexpense",
+            "v4",
+            "users",
+            "{{userID}}",
+            "context",
+            "TRAVELER",
+            "quickexpenses",
+            "image"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "fileContent",
+              "value": [
+                ""
+              ],
+              "disabled": false,
+              "type": "default"
+            },
+            {
+              "key": "quickExpenseRequest",
+              "value": "{\n  \"comment\": \"Team Lunch to Discuss Quick Expense\",\n  \"expenseTypeId\": \"MEALS\",\n  \"location\": {\n    \"city\": \"New York\",\n    \"countryCode\": \"US\",\n    \"countrySubDivisionCode\": \"US-NY\"\n  },\n  \"paymentTypeId\": \"CASHX\",\n  \"transactionAmount\": {\n    \"currencyCode\": \"USD\",\n    \"value\": 33.87\n  },\n  \"transactionDate\": \"2024-12-27\",\n  \"vendor\": \"Good Restaurant\"\n}",
+              "disabled": false,
+              "type": "default"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "bruno",
+      "event": []
+    },
+    {
+      "name": "4a - Create an Expense without an Image",
+      "event": [],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json, application/scim+json",
+            "disabled": false,
+            "type": "default"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": {
+            "key": "token",
+            "value": "{{access_token}}",
+            "type": "string"
+          }
+        },
+        "description": "https://developer.concur.com/api-reference/expense/quick-expense/v4.quick-expense.html\n\nModify the payload to change the type of expense created.",
+        "url": {
+          "raw": "https://{{datacenterURI}}/quickexpense/v4/users/{{userID}}/context/TRAVELER/quickexpenses",
+          "protocol": "https",
+          "host": [
+            "{{datacenterURI}}"
+          ],
+          "path": [
+            "quickexpense",
+            "v4",
+            "users",
+            "{{userID}}",
+            "context",
+            "TRAVELER",
+            "quickexpenses"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"comment\": \"Team Lunch to Discuss Quick Expense\",\n  \"expenseTypeId\": \"MEALS\",\n  \"location\": {\n    \"city\": \"Atlanta\",\n    \"countryCode\": \"US\",\n    \"countrySubDivisionCode\": \"US-GA\"\n  },\n  \"paymentTypeId\": \"CASHX\",\n  \"transactionAmount\": {\n    \"currencyCode\": \"USD\",\n    \"value\": 30.99\n  },\n  \"transactionDate\": \"2024-12-27\",\n  \"vendor\": \"Subway\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3 - Get Expense Types for a User and Policy",
+      "event": [],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": {
+            "key": "token",
+            "value": "{{access_token}}",
+            "type": "string"
+          }
+        },
+        "description": "https://developer.concur.com/api-reference/expense/expense-config/v4.expense.config.html",
+        "url": {
+          "raw": "https://{{datacenterURI}}/expenseconfig/v4/users/{{userID}}/policies/{{policyId}}/expensetypes",
+          "protocol": "https",
+          "host": [
+            "{{datacenterURI}}"
+          ],
+          "path": [
+            "expenseconfig",
+            "v4",
+            "users",
+            "{{userID}}",
+            "policies",
+            "{{policyId}}",
+            "expensetypes"
+          ],
+          "query": [],
+          "variable": []
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "datacenterURI",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "userID",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "policyId",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}
