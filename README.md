@@ -8,7 +8,7 @@
 This repository provides examples of steps to create Quick Expenses to be used by SAP Concur customers. The calls within the collection demonstrate the following process steps:
 1) Search for a User
 2) Determine the Policy for the User
-3) Deterine the Expense Type for the given User and Policy
+3) Determine the Expense Type for the given User and Policy
 4) Create a Quick Expense without an Image  (or)
 4) Create a Quick Expense with an Image
 
