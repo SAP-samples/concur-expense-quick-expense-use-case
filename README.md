@@ -9,8 +9,8 @@ This repository provides examples of steps to create Quick Expenses to be used b
 1) Search for a User
 2) Determine the Policy for the User
 3) Deterine the Expense Type for the given User and Policy
-4a) Create a Quick Expense without an Image
-4b) Create a Quick Expense with an Image
+4) Create a Quick Expense without an Image  (or)
+4) Create a Quick Expense with an Image
 
 ## Requirements
 In order to use this repository you will need:
